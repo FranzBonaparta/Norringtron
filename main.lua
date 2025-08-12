@@ -92,6 +92,7 @@ function love.keypressed(key, dt)
     end
     if key == "f3" then
         gameMode = gameMode == "play" and "createTexture" or "play"
+        love.graphics.setBackgroundColor(1, 1, 1)
     end
     player:keypressed(key, dt)
 end

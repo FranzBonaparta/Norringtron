@@ -5,7 +5,6 @@ local Palette = require("editor/palette")
 local CheckBox = require("editor/checkBox")
 function TextureEditor:new()
   self.tiles = {}
-  self.palette = Palette(600, 32)
   for y = 1, 16 do
     table.insert(self.tiles, {})
     for x = 1, 16 do
@@ -13,49 +12,50 @@ function TextureEditor:new()
       table.insert(self.tiles[y], tile)
     end
   end
-  self.collectible = CheckBox(300, 550, 32)
-  self.destructible = CheckBox(300, 590, 32)
-  self.walkable = CheckBox(300, 630, 32)
-end
 
-local function getRGB(colors)
-  return colors[1] / 255, colors[2] / 255, colors[3] / 255
+  self.uiElements = {
+    { element = Palette(600, 32),       name = "palette" },
+    { element = CheckBox(540, 350, 10), name = "collectible" },
+    { element = CheckBox(540, 370, 10), name = "destructible" },
+    { element = CheckBox(540, 390, 10), name = "walkable" }
+  }
+  self.palette = self.uiElements[1].element
 end
 
 function TextureEditor:draw()
-  love.graphics.setBackgroundColor(1, 1, 1)
-  for y, line in ipairs(self.tiles) do
-    for x, tile in ipairs(line) do
+  for _, line in ipairs(self.tiles) do
+    for _, tile in ipairs(line) do
       tile:draw()
     end
   end
-  local objects = { self.palette, self.collectible, self.destructible, self.walkable }
-  for _, object in pairs(objects) do
-    object:draw()
+  for x, el in ipairs(self.uiElements) do
+    el.element:draw()
+    if x > 1 then
+      love.graphics.print(el.name, el.element.x + 20, el.element.y - 2)
+    end
   end
 end
 
 function TextureEditor:drawMiniature()
-  local minX, minY = 320 - 1, 220 - 1
-  local firstTile = self.tiles[1][1]
-
+  local MINI_X, MINI_Y, MINI_PX = 640, 440, 2
+  love.graphics.push()
+  love.graphics.translate(MINI_X, MINI_Y)
   for y, line in ipairs(self.tiles) do
     for x, tile in ipairs(line) do
-      local r,g,b = getRGB(tile.color)
-      love.graphics.setColor(r,g,b)
-      love.graphics.rectangle("fill", (tile.x + minX) * 2, (tile.y + minY) * 2, 2, 2)
+      local c = tile.color
+      love.graphics.setColor(c[1] / 255, c[2] / 255, c[3] / 255)
+      love.graphics.rectangle("fill", (x - 1) * MINI_PX, (y - 1) * MINI_PX, MINI_PX, MINI_PX)
     end
   end
-  love.graphics.setColor(1, 0, 0)
-  love.graphics.rectangle("line", (firstTile.x + minX) * 2, (firstTile.y + minY) * 2, #self.tiles * 2, #self.tiles * 2)
+  love.graphics.pop()
 end
 
 function TextureEditor:update(dt)
   self.palette:update(dt)
   --change draw's grid tiles color
   local mx, my = love.mouse.getPosition()
-  for y, line in ipairs(self.tiles) do
-    for x, tile in ipairs(line) do
+  for _, line in ipairs(self.tiles) do
+    for _, tile in ipairs(line) do
       if tile:mouseIsHover(mx, my) then
         if love.mouse.isDown(1) then
           tile:setColors(self.palette.colorSelected)
@@ -70,9 +70,10 @@ function TextureEditor:update(dt)
 end
 
 function TextureEditor:mousepressed(mx, my, button)
-  local objects = { self.palette, self.collectible, self.destructible, self.walkable }
-  for _, object in pairs(objects) do
-    object:mousepressed(mx, my, button)
+  for _, el in ipairs(self.uiElements) do
+    if el.element.mousepressed then
+      el.element:mousepressed(mx, my, button)
+    end
   end
 end
 
