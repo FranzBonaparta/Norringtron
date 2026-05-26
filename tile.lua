@@ -1,4 +1,4 @@
-local Object=require("libs/classic")
+local Object=require("libs.classic")
 local Tile=Object:extend()
 
 function Tile:new(x,y,size,width,height)

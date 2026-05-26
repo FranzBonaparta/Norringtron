@@ -1,4 +1,4 @@
-local Object = require("libs/classic")
+local Object = require("libs.classic")
 
 local CheckBox = Object:extend()
 

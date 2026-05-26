@@ -1,4 +1,4 @@
-local Object = require("libs/classic")
+local Object = require("libs.classic")
 local Tile = require("tile")
 local Palette = Object:extend()
 
